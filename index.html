@@ -95,6 +95,47 @@
         .grid-item h3 a:hover {
             text-decoration: underline;
         }
+
+        /* [추가] 무설치/설치 버전 다운로드 목록 스타일 */
+        .download-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .download-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f4f7fb;
+            border: 1px solid #e1e8f0;
+            border-radius: 5px;
+            padding: 6px 8px;
+            gap: 8px;
+        }
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+            font-size: 0.85rem;
+        }
+        .download-btn:hover {
+            text-decoration: underline;
+            color: #004499;
+        }
+        .download-icon {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
         /* 이미지 크기 자동 맞춤 및 마진 조절 */
         .grid-item img {
             width: 100%;
@@ -135,6 +176,28 @@
         <div class="grid-item">
             <h3>1. <a href="https://github.com/oygooy/1225Calendar/releases/latest">바탕화면 달력.exe 다운로드 바로가기</a></h3>
             
+            <!-- 무설치 / 설치 버전 다운로드 항목 -->
+            <div class="download-list">
+                <div class="download-row">
+                    <span>무설치버전(업뎃은불가, 앱종료시 exe재실행필요)</span>
+                    <a href="https://github.com/oygooy/1225Calendar/releases/download/v1.0.0/1225Calendar_v1.0.0.exe" class="download-btn" title="무설치버전 다운로드">
+                        <svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+                        </svg>
+                        다운로드
+                    </a>
+                </div>
+                <div class="download-row">
+                    <span>설치버전(업뎃가능)</span>
+                    <a href="https://github.com/oygooy/1225Calendar/releases/latest" class="download-btn" title="최신 설치버전 다운로드">
+                        <svg class="download-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+                        </svg>
+                        다운로드
+                    </a>
+                </div>
+            </div>
+
             <!-- 텍스트와 이미지를 묶을 컨테이너 추가 -->
             <div class="image-overlay-container">
                 <img src="./바탕화면달력%20스샷.png" alt="바탕화면 달력 화면">
@@ -164,7 +227,7 @@
 
         <!-- 1행 3열: 사진 파일 자체 메모 섹션 -->
         <div class="grid-item">
-            <h3>3. <a href="https://oygooy.github.io/picsay">사진 파일 자체 메모(이미지 속성 &gt; 설명 편집기).exe 다운로드 바로가기</a></h3>
+            <h3>3. <a href="https://oygooy.github.io/picsay">사진 파일 자체 메모(이미지 속성 > 설명 편집기).exe 다운로드 바로가기</a></h3>
             <img src="https://oygooy.github.io/picsay/img_사진속성편집기.png" alt="이미지 속성 메모기">
         </div>
 
@@ -193,3 +256,4 @@
 
 </body>
 </html>
+```[cite: 2]
