@@ -1,3 +1,6 @@
+`1225Calendar` 최신 릴리즈의 `.exe` 에셋을 GitHub API로 조회해 `href`와 다운로드 동작을 갱신하는 스크립트를 `index.html`에 넣었습니다. API 호출이 막히거나 rate limit에 걸려도 `/releases/latest`로 떨어지게 fallback을 뒀고, 무설치버전 링크는 그대로 유지했습니다.
+
+```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -227,4 +230,83 @@
 
         <!-- 1행 3열: 사진 파일 자체 메모 섹션 -->
         <div class="grid-item">
-            <h3>3. <a href
+            <h3>3. <a href="https://oygooy.github.io/picsay">사진 파일 자체 메모(이미지 속성 > 설명 편집기).exe 다운로드 바로가기</a></h3>
+            <img src="https://oygooy.github.io/picsay/img_사진속성편집기.png" alt="이미지 속성 메모기">
+        </div>
+
+        <!-- 1행 4열: 랜덤문자열 자동입력기 (Autofill) 섹션 -->
+        <div class="grid-item">
+            <h3>4. <a href="https://github.com/oygooy/Autofill/releases">랜덤문자열 자동입력기.exe 다운로드 바로가기</a></h3>
+            <img src="https://raw.githubusercontent.com/oygooy/Autofill/main/screenshot.png" alt="랜덤문자열 자동입력기">
+        </div>
+
+        <!-- 2행 1열: 빈칸 -->
+        <div class="grid-item empty">
+            <p>준비 중인 프로그램입니다 🛠️</p>
+        </div>
+
+        <!-- 2행 2열: 빈칸 -->
+        <div class="grid-item empty">
+            <p>준비 중인 프로그램입니다 🛠️</p>
+        </div>
+
+        <!-- 2행 3열: 빈칸 -->
+        <div class="grid-item empty">
+            <p>준비 중인 프로그램입니다 🛠️</p>
+        </div>
+
+    </div>
+
+    <script>
+        (async function () {
+            const link = document.getElementById('latest-installer-download');
+            if (!link) return;
+
+            const fallbackUrl = 'https://github.com/oygooy/1225Calendar/releases/latest';
+            const apiUrl = 'https://api.github.com/repos/oygooy/1225Calendar/releases/latest';
+
+            try {
+                const res = await fetch(apiUrl, {
+                    headers: { Accept: 'application/vnd.github+json' }
+                });
+                if (!res.ok) return;
+
+                const data = await res.json();
+                const assets = Array.isArray(data.assets) ? data.assets : [];
+
+                // 최신 릴리즈 에셋 중 무설치 v1.0.0과 다른 .exe(설치본/Setup 우선)를 찾음
+                const installerAsset =
+                    assets.find(a => /\.exe$/i.test(a.name) && /setup|install/i.test(a.name)) ||
+                    assets.find(a => /\.exe$/i.test(a.name) && a.name !== '1225Calendar_v1.0.0.exe') ||
+                    assets.find(a => /\.exe$/i.test(a.name));
+
+                if (!installerAsset || !installerAsset.browser_download_url) return;
+
+                const downloadUrl = installerAsset.browser_download_url;
+                link.href = downloadUrl;
+                link.setAttribute('download', installerAsset.name);
+                link.title = `최신 설치버전 다운로드 (${installerAsset.name})`;
+
+                link.addEventListener('click', function (e) {
+                    // fetch가 늦거나 막힌 경우를 대비해 클릭 시점에도 한 번 더 확인
+                    if (link.href === fallbackUrl) {
+                        e.preventDefault();
+                        window.location.href = downloadUrl;
+                    }
+                });
+            } catch (_) {
+                // API 제한이나 네트워크 오류 시 기본 /releases/latest 링크 유지
+            }
+        })();
+    </script>
+
+</body>
+</html>
+```[cite: 2]
+
+### 동작 및 주의점
+* **에셋 선택 기준:** 최신 릴리즈의 `assets`에서 `setup`/`install`이 들어간 `.exe`를 우선 고르고, 없으면 `1225Calendar_v1.0.0.exe`가 아닌 `.exe`를 선택합니다. 만약 최신 릴리즈에 무설치 exe 하나만 올라가 있다면 마지막 `.exe` fallback으로 잡히니, 설치본 파일명에 `Setup`이나 `Installer`를 포함해 두는 편이 안전합니다.
+* **GitHub API Rate Limit:** 비인증 요청은 IP당 시간당 60회 제한이 있습니다. 트래픽이 늘어나면 `403`이 반환될 수 있고, 그땐 `href`가 `/releases/latest`로 유지됩니다[cite: 2].
+* **브라우저 다운로드 정책:** 크로스오리진 `.exe`는 `download` 속성이 있더라도 서버 헤더에 따라 새 탭/직접 다운로드로 처리될 수 있습니다.
+
+```
