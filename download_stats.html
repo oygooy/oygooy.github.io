@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>내 다운로드 통계</title>
+<style>
+body{font-family:'Malgun Gothic',sans-serif;max-width:700px;margin:40px auto;padding:0 20px}
+table{width:100%;border-collapse:collapse;margin-bottom:24px}
+td{border-bottom:1px solid #ddd;padding:6px}
+td:last-child{text-align:right}
+</style>
+</head>
+<body>
+<h1>내 다운로드 통계</h1>
+<div id="out"></div>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  const add = (tag, text, parent = out) => {
+    const el = parent.appendChild(document.createElement(tag));
+    el.textContent = text;
+    return el;
+  };
+  let repos;
+  try {
+    const res = await fetch('https://api.github.com/users/oygooy/repos?per_page=100');
+    if (!res.ok) throw new Error(res.status);
+    repos = (await res.json()).map(r => r.name);
+  } catch (e) {
+    add('p', `저장소 목록 조회 실패 (${e.message}). 1시간 뒤 다시 열어 주세요.`);
+    return;
+  }
+  for (const repo of repos) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/oygooy/${repo}/releases?per_page=100`);
+      if (!res.ok) throw new Error(res.status);
+      const rows = (await res.json()).flatMap(r => r.assets.map(a => [r.tag_name, a.name, a.download_count]));
+      if (!rows.length) continue;
+      add('h2', `${repo}: 총 ${rows.reduce((n, r) => n + r[2], 0)}회`);
+      const table = add('table', '');
+      for (const row of rows) {
+        const tr = add('tr', '', table);
+        row.forEach(v => add('td', v, tr));
+      }
+    } catch (e) {
+      add('p', `${repo}: 조회 실패 (${e.message}). 1시간 뒤 다시 열어 주세요.`);
+    }
+  }
+})();
+</script>
+</body>
+</html>
